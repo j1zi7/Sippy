@@ -15,7 +15,7 @@ import Auth from './Auth';
 const { width } = Dimensions.get('window');
 
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowAlert: true, shouldPlaySound: true, shouldSetBadge: false }),
+  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
 });
 
 const THEMES = {
@@ -75,8 +75,9 @@ export default function App() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
-    supabase.auth.onAuthStateChange((_event, session) => setSession(session));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setSession(session));
     loadCustomSettings();
+    return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => { if (session) loadData(); }, [session]);
@@ -119,12 +120,12 @@ export default function App() {
   };
 
   const pickImage = async (stage) => {
-    let result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, aspect: [1, 1], quality: 0.8 });
+    let result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
     if (!result.canceled) updateSetting('customImages', { ...customImages, [stage]: result.assets[0].uri }, setCustomImages);
   };
 
   const pickProfilePic = async () => {
-    let result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, allowsEditing: true, aspect: [1, 1], quality: 0.5 });
+    let result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.5 });
     if (!result.canceled) {
       setAvatarUrl(result.assets[0].uri);
       await AsyncStorage.setItem('avatarUrl', result.assets[0].uri);
@@ -196,7 +197,10 @@ export default function App() {
         }
         let currentCode = data.connection_code || Math.floor(100000 + Math.random() * 900000).toString();
         setMyCode(currentCode); 
-        await supabase.from('profiles').update({ connection_code: currentCode, push_token: pushToken || null, cup_size: data.cup_size || cupSize }).eq('id', session.user.id);
+        const profileUpdate = { connection_code: currentCode, cup_size: data.cup_size || cupSize };
+        // Only overwrite the stored push token when we received one, so a denied permission or failed fetch does not remove a working token.
+        if (pushToken) profileUpdate.push_token = pushToken;
+        await supabase.from('profiles').update(profileUpdate).eq('id', session.user.id);
       }
     } catch (e) { console.error(e); }
   };
@@ -204,6 +208,10 @@ export default function App() {
   const handleConnect = async () => {
     if (!friendInput) return;
     const { data } = await supabase.from('profiles').select('id').eq('connection_code', friendInput).single();
+    if (data && data.id === session.user.id) {
+      Alert.alert('Error', 'That is your own code. Enter your partner\'s code.');
+      return;
+    }
     if (data) {
       await supabase.from('profiles').update({ connected_user_id: data.id }).eq('id', session.user.id);
       await supabase.from('profiles').update({ connected_user_id: session.user.id }).eq('id', data.id);
@@ -227,7 +235,11 @@ export default function App() {
     Alert.alert('Delete Account', 'Are you sure? This will permanently erase your data and unlink your partner. This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete Everything', style: 'destructive', onPress: async () => {
-          await supabase.rpc('delete_my_account');
+          const { error } = await supabase.rpc('delete_my_account');
+          if (error) {
+            Alert.alert('Error', 'Could not delete your account. Please try again.');
+            return;
+          }
           await supabase.auth.signOut();
       }}
     ]);
@@ -366,7 +378,7 @@ export default function App() {
     );
   };
 
-  if (!session && !session?.user) return <Auth />;
+  if (!session?.user) return <Auth />;
 
   return (
     <LinearGradient colors={theme.bg} style={styles.container}>
