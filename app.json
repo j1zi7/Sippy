@@ -1,16 +1,18 @@
 {
   "expo": {
-    "name": "gamified-water-tracker",
+    "name": "Sippy",
     "slug": "gamified-water-tracker",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "scheme": "sippy",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.j1zi7.sippy",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "Allow Sippy to access your photos so you can choose custom sticker pictures and a profile photo."
       }
     },
     "android": {
