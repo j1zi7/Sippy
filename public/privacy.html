@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#153D56" />
+  <meta name="description" content="Privacy Policy for Sippy, the water-intake tracker." />
+  <title>Privacy Policy · Sippy</title>
+  <!--
+    PLACEHOLDER: this page uses support@example.com as the contact address.
+    Replace it with the real public contact email before merging / submitting
+    Sippy to the App Store. Do NOT publish a personal email here.
+  -->
+  <style>
+    :root {
+      --navy: #153D56;
+      --navy-deep: #0e2c40;
+      --ocean: #0ea5e9;
+      --sky: #e0f2fe;
+      --mist: #bae6fd;
+      --ink: #0c4a6e;
+      --body: #21384a;
+      --muted: #5b7284;
+      --card: #ffffff;
+      --line: #d7e8f3;
+      --code-bg: #eef7fc;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      font-size: 17px;
+      line-height: 1.68;
+      color: var(--body);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(14, 165, 233, 0.22), transparent 42%),
+        radial-gradient(circle at 90% 14%, rgba(186, 230, 253, 0.6), transparent 46%),
+        linear-gradient(180deg, var(--sky) 0%, #f3faff 52%, #ffffff 100%);
+      background-attachment: fixed;
+    }
+
+    a { color: #0369a1; text-underline-offset: 2px; }
+    a:hover { color: var(--navy); }
+
+    .page {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      padding: 34px 26px 30px;
+      color: #ffffff;
+      background: linear-gradient(150deg, var(--navy) 0%, var(--navy-deep) 100%);
+      box-shadow: 0 18px 40px rgba(21, 61, 86, 0.28);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -90px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.45), transparent 68%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .drop {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+    }
+
+    .drop svg { width: 28px; height: 28px; display: block; }
+
+    .brand {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--mist);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(30px, 7vw, 42px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .hero .dates {
+      margin: 0;
+      font-size: 14px;
+      color: var(--mist);
+      letter-spacing: 0.4px;
+    }
+
+    .card {
+      margin-top: 20px;
+      padding: 8px 24px 26px;
+      border-radius: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 30px rgba(21, 61, 86, 0.08);
+    }
+
+    section { padding-top: 22px; }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: var(--navy);
+      padding-left: 12px;
+      border-left: 4px solid var(--ocean);
+    }
+
+    p { margin: 0 0 12px; }
+    p:last-child { margin-bottom: 0; }
+
+    ul { margin: 0 0 12px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    li:last-child { margin-bottom: 0; }
+    li strong { color: var(--navy); }
+
+    .note {
+      margin-top: 4px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--code-bg);
+      border: 1px solid #cfe6f4;
+      font-size: 15px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--sky);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer p { margin: 0 0 6px; }
+
+    @media (max-width: 480px) {
+      body { font-size: 16px; }
+      .page { padding: 16px 12px 40px; }
+      .hero { padding: 26px 20px 24px; border-radius: 22px; }
+      .card { padding: 4px 18px 22px; border-radius: 20px; }
+      h2 { font-size: 18px; }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body {
+        background:
+          radial-gradient(circle at 10% 0%, rgba(14, 165, 233, 0.18), transparent 42%),
+          linear-gradient(180deg, #0b1f2c 0%, #102a3a 55%, #0d2230 100%);
+        color: #dbeaf4;
+      }
+      a { color: #7dd3fc; }
+      a:hover { color: #bae6fd; }
+      .card { background: #0f2838; border-color: #1e465e; box-shadow: none; }
+      h2 { color: #e0f2fe; }
+      li strong { color: #e0f2fe; }
+      .note { background: #0b2130; border-color: #1e465e; }
+      .pill { background: #173a50; color: #bae6fd; }
+      footer { color: #8faabf; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="drop" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.5C12 2.5 5.5 9.6 5.5 14.4C5.5 18.1 8.4 21 12 21C15.6 21 18.5 18.1 18.5 14.4C18.5 9.6 12 2.5 12 2.5Z" fill="#38bdf8"/>
+            <path d="M9 14.6C9 16.2 10.2 17.4 11.7 17.6" stroke="#e0f2fe" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div>
+          <p class="brand">Sippy</p>
+          <p class="brand-sub">Water Tracker</p>
+        </div>
+      </div>
+      <h1>Privacy Policy</h1>
+      <p class="dates">Effective date: December 22, 2026</p>
+    </header>
+
+    <article class="card">
+      <section>
+        <p>Sippy ("the app") is a water-intake tracker developed by Hyunjin Park ("we", "us"). This policy explains what information the app uses and how it is handled.</p>
+      </section>
+
+      <section aria-labelledby="collect">
+        <h2 id="collect">Information we collect</h2>
+        <ul>
+          <li><strong>Account information</strong> — your email address and password. Authentication is handled by Supabase; we never receive your plain-text password.</li>
+          <li><strong>Your water tracking data</strong> — the number of cups recorded per day, your daily history, the cup volume you choose (100 / 250 / 500 ml), and your device time zone (used to assign entries to the correct day).</li>
+          <li><strong>Profile information</strong> — your display name (nickname), your profile photo, a randomly generated 6-digit connection code, and a push notification token if you allow notifications.</li>
+          <li><strong>Partner link</strong> — if you enter another user's connection code, the two accounts are linked. Your partner can see your nickname, connection code, cup volume, the number of cups you have drunk today, and — through our notification provider — can send you a reminder notification. You can unlink at any time in the app.</li>
+        </ul>
+        <p class="note">Photos you choose for stickers or your profile picture are stored <strong>only on your device</strong> and are not uploaded to our servers. App preferences (theme, sticker shape, cup volume, chosen images) are stored on your device.</p>
+      </section>
+
+      <section aria-labelledby="use">
+        <h2 id="use">How we use it</h2>
+        <p>We use this information only to operate the app: keeping your daily water count, showing your weekly and monthly history, syncing the partner view, and delivering reminder notifications you or your partner send.</p>
+        <p>We do <strong>not</strong> sell your data, show ads, or use third-party advertising or tracking analytics.</p>
+      </section>
+
+      <section aria-labelledby="providers">
+        <h2 id="providers">Service providers</h2>
+        <ul>
+          <li><strong>Supabase</strong> — database, authentication and hosting of stored data.</li>
+          <li><strong>Expo Push Notification Service</strong> — delivery of partner reminder notifications.</li>
+          <li><strong>Vercel</strong> — hosting of the optional web version of the app.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="deletion">
+        <h2 id="deletion">Retention and deletion</h2>
+        <p>You can delete your account inside the app: <span class="pill">Dashboard → tap your profile → Delete Account</span>. This deletes your profile data and account, and unlinks your partner. Local settings and photos on your device are removed when you uninstall the app.</p>
+      </section>
+
+      <section aria-labelledby="children">
+        <h2 id="children">Children</h2>
+        <p>Sippy is not directed to children under 13.</p>
+      </section>
+
+      <section aria-labelledby="contact">
+        <h2 id="contact">Contact</h2>
+        <p>Questions about this policy or your data: <a href="mailto:support@example.com">support@example.com</a></p>
+      </section>
+
+      <section aria-labelledby="changes">
+        <h2 id="changes">Changes</h2>
+        <p>If this policy changes, we will update the date at the top of this page. Continued use of the app after an update means you accept the revised policy.</p>
+      </section>
+    </article>
+
+    <footer>
+      <p>© 2026 Sippy</p>
+      <p><a href="/">Open the Sippy web app</a></p>
+    </footer>
+  </main>
+</body>
+</html>

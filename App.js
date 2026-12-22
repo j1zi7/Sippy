@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, TextInput, Alert, Platform, Image, ScrollView, Dimensions } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, TextInput, Alert, Platform, Image, ScrollView, Dimensions, Linking } from 'react-native';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
@@ -10,13 +10,42 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFonts } from 'expo-font';
 import { supabase } from './supabase'; 
-import Auth from './Auth';
+import Auth, { SetNewPassword } from './Auth';
 
 const { width } = Dimensions.get('window');
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
 });
+
+// Supabase fires PASSWORD_RECOVERY on web when the user arrives from a password-reset email.
+// The auth client starts initializing as soon as supabase.js is imported, so record the event
+// here at module load too: it can fire while the first screen is still mounting.
+let recoveryDetectedBeforeMount = false;
+supabase.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') recoveryDetectedBeforeMount = true;
+});
+
+// Read the query and hash parameters of a deep link such as
+// sippy://reset-password#access_token=...&refresh_token=...&type=recovery
+const parseUrlParams = (url) => {
+  const params = {};
+  if (!url) return params;
+  const [beforeHash, hashPart = ''] = url.split('#');
+  const [, queryPart = ''] = beforeHash.split('?');
+  [queryPart, hashPart].forEach((part) => {
+    part.split('&').forEach((pair) => {
+      if (!pair) return;
+      const [rawKey, rawValue = ''] = pair.split('=');
+      try {
+        params[decodeURIComponent(rawKey)] = decodeURIComponent(rawValue.replace(/\+/g, ' '));
+      } catch (e) {
+        params[rawKey] = rawValue;
+      }
+    });
+  });
+  return params;
+};
 
 const THEMES = {
   basic: { name: 'Cloud', bg: ['#f8f9fa', '#e2e8f0'], cardTint: 'light', text: '#334155', accent: '#0f172a', border: 0 },
@@ -34,6 +63,7 @@ export default function App() {
   });
 
   const [session, setSession] = useState(null);
+  const [recoveryMode, setRecoveryMode] = useState(recoveryDetectedBeforeMount);
   const [activeTab, setActiveTab] = useState('home'); 
   const [waterCount, setWaterCount] = useState(0);
   const [historyData, setHistoryData] = useState({});
@@ -75,9 +105,52 @@ export default function App() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setSession(session));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+      if (event === 'SIGNED_OUT') setRecoveryMode(false);
+      setSession(session);
+    });
     loadCustomSettings();
     return () => subscription.unsubscribe();
+  }, []);
+
+  // On iPhone/Android the password-reset email redirects to sippy://reset-password with the
+  // recovery tokens in the URL. (On web, Supabase detects the URL itself and emits
+  // PASSWORD_RECOVERY, handled above.)
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+
+    const handleRecoveryUrl = async (url) => {
+      if (!url) return;
+      const params = parseUrlParams(url);
+      if (!url.startsWith('sippy://reset-password') && params.type !== 'recovery') return;
+      if (params.error_description) {
+        Alert.alert('Link Expired', params.error_description);
+        return;
+      }
+      if (params.access_token && params.refresh_token) {
+        const { error } = await supabase.auth.setSession({
+          access_token: params.access_token,
+          refresh_token: params.refresh_token,
+        });
+        if (error) {
+          Alert.alert('Link Expired', 'This password reset link is invalid or has expired. Please request a new one.');
+          return;
+        }
+        setRecoveryMode(true);
+      } else if (params.code) {
+        const { error } = await supabase.auth.exchangeCodeForSession(params.code);
+        if (error) {
+          Alert.alert('Link Expired', 'This password reset link is invalid or has expired. Please request a new one.');
+          return;
+        }
+        setRecoveryMode(true);
+      }
+    };
+
+    Linking.getInitialURL().then((url) => { if (url) handleRecoveryUrl(url); }).catch(() => {});
+    const subscription = Linking.addEventListener('url', ({ url }) => handleRecoveryUrl(url));
+    return () => subscription.remove();
   }, []);
 
   useEffect(() => { if (session) loadData(); }, [session]);
@@ -378,6 +451,21 @@ export default function App() {
     );
   };
 
+  const leaveRecoveryMode = () => {
+    recoveryDetectedBeforeMount = false;
+    setRecoveryMode(false);
+    // On web, drop any leftover recovery URL so a refresh does not re-open the reset screen.
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.history) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  };
+
+  const cancelRecovery = async () => {
+    leaveRecoveryMode();
+    await supabase.auth.signOut();
+  };
+
+  if (recoveryMode) return <SetNewPassword onSuccess={leaveRecoveryMode} onCancel={cancelRecovery} />;
   if (!session?.user) return <Auth />;
 
   return (

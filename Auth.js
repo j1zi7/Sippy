@@ -26,16 +26,21 @@ export default function Auth() {
     setLoading(false);
   }
 
-  // --- NEW FORGOT PASSWORD LOGIC ---
+  // --- FORGOT PASSWORD LOGIC ---
   async function handleForgotPassword() {
     if (!email) {
       Alert.alert('Hold on', 'Please type your email address into the box first, then press Forgot Password.');
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    // On web the recovery link returns to this site (Supabase detects the recovery
+    // token in the URL). On iPhone/Android it opens the app via the `sippy` URL scheme.
+    const redirectTo = Platform.OS === 'web' && typeof window !== 'undefined'
+      ? window.location.origin
+      : 'sippy://reset-password';
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
     if (error) Alert.alert('Error', error.message);
-    else Alert.alert('Sent!', 'Check your email for password reset instructions.');
+    else Alert.alert('Sent!', 'Check your email for password reset instructions. Open the link on this device to set a new password.');
     setLoading(false);
   }
 
@@ -100,6 +105,86 @@ export default function Auth() {
   );
 }
 
+// Shown after the user opens a password-recovery link (Supabase PASSWORD_RECOVERY event
+// on web, or the sippy://reset-password deep link on iPhone/Android).
+export function SetNewPassword({ onSuccess, onCancel }) {
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleUpdatePassword() {
+    if (newPassword.length < 6) {
+      Alert.alert('Password Too Short', 'Your new password must be at least 6 characters long.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      Alert.alert('Passwords Do Not Match', 'Please type the same password in both boxes.');
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setLoading(false);
+    if (error) {
+      Alert.alert('Could Not Update Password', error.message);
+      return;
+    }
+    Alert.alert('Password Updated', 'Your password has been changed.');
+    if (onSuccess) onSuccess();
+  }
+
+  return (
+    <LinearGradient colors={['#e0f2fe', '#bae6fd']} style={styles.container}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.inner}>
+
+        <View style={styles.headerContainer}>
+          <View style={styles.iconWrapper}>
+            <Ionicons name="lock-closed" size={54} color="#0ea5e9" />
+          </View>
+          <Text style={styles.title}>Sippy</Text>
+          <Text style={styles.subtitle}>Set New Password</Text>
+        </View>
+
+        <BlurView intensity={60} tint="light" style={styles.card}>
+          <Text style={styles.recoveryHint}>Choose a new password for your account (at least 6 characters).</Text>
+          <TextInput
+            style={styles.input}
+            onChangeText={(text) => setNewPassword(text)}
+            value={newPassword}
+            secureTextEntry={true}
+            placeholder="New Password"
+            placeholderTextColor="rgba(12, 74, 110, 0.5)"
+            autoCapitalize={'none'}
+          />
+          <TextInput
+            style={styles.input}
+            onChangeText={(text) => setConfirmPassword(text)}
+            value={confirmPassword}
+            secureTextEntry={true}
+            placeholder="Confirm Password"
+            placeholderTextColor="rgba(12, 74, 110, 0.5)"
+            autoCapitalize={'none'}
+          />
+
+          <TouchableOpacity
+            style={[styles.mainButton, loading && { opacity: 0.7 }]}
+            disabled={loading}
+            onPress={handleUpdatePassword}
+          >
+            <Text style={styles.mainButtonText}>{loading ? 'Updating...' : 'Update Password'}</Text>
+          </TouchableOpacity>
+
+          <View style={styles.footerLinks}>
+            <TouchableOpacity onPress={onCancel} disabled={loading}>
+              <Text style={styles.cancelText}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </BlurView>
+
+      </KeyboardAvoidingView>
+    </LinearGradient>
+  );
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1 },
   inner: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
@@ -117,5 +202,7 @@ const styles = StyleSheet.create({
   
   footerLinks: { marginTop: 25, alignItems: 'center' },
   switchText: { color: '#0c4a6e', fontWeight: '600', fontSize: 14 },
-  forgotText: { color: '#0c4a6e', opacity: 0.6, fontSize: 14, fontWeight: 'bold' }
+  forgotText: { color: '#0c4a6e', opacity: 0.6, fontSize: 14, fontWeight: 'bold' },
+  recoveryHint: { color: '#0c4a6e', fontSize: 14, fontWeight: '600', textAlign: 'center', marginBottom: 18, opacity: 0.8 },
+  cancelText: { color: '#0c4a6e', opacity: 0.7, fontSize: 14, fontWeight: 'bold' }
 });
